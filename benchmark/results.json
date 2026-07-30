@@ -7,8 +7,8 @@
       "skipped_reason": null,
       "recall_at_k": 1.0,
       "mrr": 1.0,
-      "avg_score": 0.7387014725969898,
-      "elapsed_seconds": 0.21715819998644292,
+      "avg_score": 0.7364278246131208,
+      "elapsed_seconds": 0.22109230002388358,
       "per_query": [
         {
           "query": "What kind of tea does Alice drink?",
@@ -57,7 +57,7 @@
           "expected": "fly.io",
           "found": true,
           "rank": 1,
-          "score": 0.6678132355213164
+          "score": 0.6132456839084625
         },
         {
           "query": "What Python version is standard?",
@@ -182,13 +182,182 @@
     },
     {
       "name": "mem0",
-      "ok": false,
-      "skipped_reason": "skipped — OPENAI_API_KEY not set",
-      "recall_at_k": 0.0,
-      "mrr": 0.0,
-      "avg_score": 0.0,
-      "elapsed_seconds": 0.0,
-      "per_query": []
+      "ok": true,
+      "skipped_reason": null,
+      "recall_at_k": 1.0,
+      "mrr": 0.9791666666666666,
+      "avg_score": 0.6325920462250817,
+      "elapsed_seconds": 0.49128270003711805,
+      "per_query": [
+        {
+          "query": "What kind of tea does Alice drink?",
+          "expected": "earl grey",
+          "found": true,
+          "rank": 1,
+          "score": 0.7878692938438402
+        },
+        {
+          "query": "Does Alice drink coffee in the evening?",
+          "expected": "coffee",
+          "found": true,
+          "rank": 1,
+          "score": 0.768650161786085
+        },
+        {
+          "query": "What editor does Alice use?",
+          "expected": "neovim",
+          "found": true,
+          "rank": 1,
+          "score": 0.6302482227780337
+        },
+        {
+          "query": "What keyboard layout does Bob use?",
+          "expected": "dvorak",
+          "found": true,
+          "rank": 1,
+          "score": 0.8677405007158642
+        },
+        {
+          "query": "Does the team use tabs or spaces?",
+          "expected": "tabs",
+          "found": true,
+          "rank": 1,
+          "score": 0.7792540931747323
+        },
+        {
+          "query": "Which database did we pick?",
+          "expected": "postgres",
+          "found": true,
+          "rank": 1,
+          "score": 0.4741429172073065
+        },
+        {
+          "query": "Where do we deploy and why?",
+          "expected": "fly.io",
+          "found": true,
+          "rank": 1,
+          "score": 0.4593061145335384
+        },
+        {
+          "query": "What Python version is standard?",
+          "expected": "3.11",
+          "found": true,
+          "rank": 1,
+          "score": 0.6494666253870454
+        },
+        {
+          "query": "How does authentication work?",
+          "expected": "oauth",
+          "found": true,
+          "rank": 2,
+          "score": 0.36586245732517525
+        },
+        {
+          "query": "Where do logs go?",
+          "expected": "loki",
+          "found": true,
+          "rank": 1,
+          "score": 0.5525880194560286
+        },
+        {
+          "query": "Where is the production database URL stored?",
+          "expected": "secrets manager",
+          "found": true,
+          "rank": 1,
+          "score": 0.7552360258578973
+        },
+        {
+          "query": "What region is staging in?",
+          "expected": "sin",
+          "found": true,
+          "rank": 1,
+          "score": 0.7360980998807306
+        },
+        {
+          "query": "What is the rate limit?",
+          "expected": "100",
+          "found": true,
+          "rank": 1,
+          "score": 0.5917487659063365
+        },
+        {
+          "query": "How are migrations run?",
+          "expected": "alembic",
+          "found": true,
+          "rank": 1,
+          "score": 0.7045175560486199
+        },
+        {
+          "query": "Where is the Sentry DSN?",
+          "expected": "sentry_dsn",
+          "found": true,
+          "rank": 1,
+          "score": 0.6437551433533533
+        },
+        {
+          "query": "Who owns the Kubernetes cluster?",
+          "expected": "bob",
+          "found": true,
+          "rank": 1,
+          "score": 0.7374770231012752
+        },
+        {
+          "query": "Who does Alice report to?",
+          "expected": "diana",
+          "found": true,
+          "rank": 1,
+          "score": 0.618872917720967
+        },
+        {
+          "query": "What is Diana's timezone?",
+          "expected": "lisbon",
+          "found": true,
+          "rank": 1,
+          "score": 0.8617231282642341
+        },
+        {
+          "query": "When does Bob work?",
+          "expected": "bangkok",
+          "found": true,
+          "rank": 1,
+          "score": 0.6004621003179432
+        },
+        {
+          "query": "Where is the Stripe key?",
+          "expected": "stripe",
+          "found": true,
+          "rank": 1,
+          "score": 0.6033005332991026
+        },
+        {
+          "query": "What happened on June 14th?",
+          "expected": "redis",
+          "found": true,
+          "rank": 1,
+          "score": 0.2559765272399611
+        },
+        {
+          "query": "When is the legal review due?",
+          "expected": "2026-08-01",
+          "found": true,
+          "rank": 1,
+          "score": 0.544890014825608
+        },
+        {
+          "query": "What feature do customers want most?",
+          "expected": "csv export",
+          "found": true,
+          "rank": 1,
+          "score": 0.4684999555432786
+        },
+        {
+          "query": "Who is on the on-call rotation?",
+          "expected": "bob",
+          "found": true,
+          "rank": 1,
+          "score": 0.7245229118350065
+        }
+      ]
     },
     {
       "name": "zep",
@@ -207,7 +376,7 @@
       "recall_at_k": 1.0,
       "mrr": 0.9791666666666666,
       "avg_score": 0.6199524594258902,
-      "elapsed_seconds": 0.20507770002586767,
+      "elapsed_seconds": 0.1923967999755405,
       "per_query": [
         {
           "query": "What kind of tea does Alice drink?",

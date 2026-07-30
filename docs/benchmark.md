@@ -8,13 +8,12 @@
 
 | Tool | recall@5 | MRR | avg_score | time |
 |------|----------|-----|-----------|------|
-| **Mnema** | **100.0%** | **1.000** | **0.739** | 0.22s |
-| LangMem | 100.0% | 0.979 | 0.620 | 0.21s |
-| Mem0 | — | — | — | skipped¹ |
-| Zep | — | — | — | skipped² |
+| **Mnema** | **100.0%** | **1.000** | **0.736** | 0.22s |
+| Mem0 | 100.0% | 0.979 | 0.633 | 0.49s |
+| LangMem | 100.0% | 0.979 | 0.620 | 0.19s |
+| Zep | — | — | — | skipped¹ |
 
-¹ Mem0 requires `OPENAI_API_KEY` (uses OpenAI LLM even with `infer=False`).  
-² Zep requires Docker or a Zep Cloud API key:
+¹ Zep requires Docker or a Zep Cloud API key:
    `docker run -d -p 8080:8080 zep/zep:latest` + `ZEP_BASE_URL`, or `ZEP_API_KEY` for Cloud.
 
 ### Per-query breakdown: Mnema
@@ -22,6 +21,12 @@
 All 24 queries answered at rank #1. Mnema's hybrid search (vector + tag +
 decay) finds the correct memory on every query with its default
 sentence-transformers embedding.
+
+### Per-query breakdown: Mem0
+
+23/24 answered at rank #1. Same query-9 weakness as LangMem ("How does
+authentication work?" at rank #2). Mem0 uses a dummy `OPENAI_API_KEY`
+(`infer=False`, LLM never called).
 
 ### Per-query breakdown: LangMem
 
@@ -44,15 +49,15 @@ not API keys." but it was ranked behind another security-related memory.
 
 ### Known differences
 
-| | Mnema | LangMem |
-|---|---|---|
-| Tag boost | ✅ included in scoring | ❌ not supported |
-| Decay | ✅ recency × frequency × importance | ❌ flat |
-| Embedding | all-MiniLM-L6-v2 | all-MiniLM-L6-v2 |
+| | Mnema | Mem0 | LangMem |
+|---|---|---|---|
+| Tag boost | ✅ included in scoring | ❌ not supported | ❌ not supported |
+| Decay | ✅ recency × frequency × importance | ❌ flat | ❌ flat |
+| Embedding | all-MiniLM-L6-v2 | multi-qa-MiniLM-L6-cos-v1 | all-MiniLM-L6-v2 |
 
-Mnema's higher MRR (1.000 vs 0.979) and avg_score (0.739 vs 0.620) are
-attributable to tag boosting and decay scoring — both features that LangMem's
-`InMemoryStore` does not implement.
+Mnema's higher scores (MRR 1.000, avg 0.736) over Mem0 (0.979, 0.633) and
+LangMem (0.979, 0.620) are attributable to tag boosting and decay scoring
+— features neither competitor implements.
 
 ## Reproducing
 

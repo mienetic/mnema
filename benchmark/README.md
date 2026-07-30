@@ -9,7 +9,7 @@ metrics.
 | Tool | Version | Default embedding | Notes |
 |------|---------|-------------------|-------|
 | **Mnema** | 0.4.0 | `all-MiniLM-L6-v2` (sentence-transformers) | ChromaDB backend, hybrid search (vector + tag + decay) |
-| **Mem0** | 2.0.14 | `multi-qa-MiniLM-L6-cos-v1` (huggingface) | Requires `OPENAI_API_KEY` for LLM (`infer=False` used for raw storage) |
+| **Mem0** | 2.0.14 | `multi-qa-MiniLM-L6-cos-v1` (huggingface) | Uses dummy `OPENAI_API_KEY` (`infer=False`, LLM never called) |
 | **Zep** | 2.0.2 Cloud SDK | configurable (jina default) | Requires `ZEP_API_KEY` (Cloud) or Docker (CE) |
 | **LangMem** | 0.0.30 | `all-MiniLM-L6-v2` (sentence-transformers) | Uses LangGraph `InMemoryStore` with embedding index |
 
