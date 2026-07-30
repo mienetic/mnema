@@ -3,7 +3,8 @@
 
 # Competitors
 mem0ai>=2.0
-zep-python>=1.5,<2
+# Zep Cloud SDK (v2). For Zep Community Edition, install zep-python<2
+zep-python>=2
 langmem>=0.0.30
 
 # LangMem needs sentence-transformers for embeddings

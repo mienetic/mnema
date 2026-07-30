@@ -8,13 +8,14 @@
 
 | Tool | recall@5 | MRR | avg_score | time |
 |------|----------|-----|-----------|------|
-| **Mnema** | **100.0%** | **1.000** | **0.739** | 0.25s |
-| LangMem | 100.0% | 0.979 | 0.620 | 0.23s |
+| **Mnema** | **100.0%** | **1.000** | **0.739** | 0.22s |
+| LangMem | 100.0% | 0.979 | 0.620 | 0.21s |
 | Mem0 | — | — | — | skipped¹ |
 | Zep | — | — | — | skipped² |
 
 ¹ Mem0 requires `OPENAI_API_KEY` (uses OpenAI LLM even with `infer=False`).  
-² Zep requires a running Community Edition server.
+² Zep requires Docker or a Zep Cloud API key:
+   `docker run -d -p 8080:8080 zep/zep:latest` + `ZEP_BASE_URL`, or `ZEP_API_KEY` for Cloud.
 
 ### Per-query breakdown: Mnema
 
@@ -61,4 +62,5 @@ pip install -r requirements.txt
 python run_benchmark.py
 ```
 
-See [benchmark/README.md](../benchmark/README.md) for full setup.
+See [benchmark/README.md](../benchmark/README.md) for full setup and
+per-tool prerequisites.

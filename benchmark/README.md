@@ -9,8 +9,8 @@ metrics.
 | Tool | Version | Default embedding | Notes |
 |------|---------|-------------------|-------|
 | **Mnema** | 0.4.0 | `all-MiniLM-L6-v2` (sentence-transformers) | ChromaDB backend, hybrid search (vector + tag + decay) |
-| **Mem0** | 2.0.14 | `multi-qa-MiniLM-L6-cos-v1` (huggingface) | Requires `OPENAI_API_KEY` for LLM (infer=False used for raw storage) |
-| **Zep** | 1.5.0 | configurable (jina default) | Requires a running Zep Community Edition server |
+| **Mem0** | 2.0.14 | `multi-qa-MiniLM-L6-cos-v1` (huggingface) | Requires `OPENAI_API_KEY` for LLM (`infer=False` used for raw storage) |
+| **Zep** | 2.0.2 Cloud SDK | configurable (jina default) | Requires `ZEP_API_KEY` (Cloud) or Docker (CE) |
 | **LangMem** | 0.0.30 | `all-MiniLM-L6-v2` (sentence-transformers) | Uses LangGraph `InMemoryStore` with embedding index |
 
 > **Note:** This is a community-contributed benchmark, not an official
@@ -54,7 +54,9 @@ BENCHMARK_K=3 python run_benchmark.py
 |------|----------|
 | Mnema | `chroma` + `local` extras (installed by default) |
 | Mem0 | `OPENAI_API_KEY` environment variable |
-| Zep | `ZEP_BASE_URL` (default `http://localhost:8080`) — must point to a running Zep CE server |
+| Zep (Cloud) | `ZEP_API_KEY` environment variable |
+| Zep (CE) | Docker + `ZEP_BASE_URL` (default `http://localhost:8080`):
+  `docker run -d -p 8080:8080 zep/zep:latest` |
 | LangMem | None (runs entirely in-process) |
 
 ## Configuration document
@@ -66,8 +68,8 @@ Each adapter uses the tool's **default configuration**:
   `0.7 × vector + 0.2 × tag_overlap + 0.1 × decay`.
 - **Mem0**: `llm=openai(gpt-4o-mini)`, `embedder=huggingface`,
   `vector_store=qdrant`. Stored with `infer=False` to bypass LLM extraction.
-- **Zep**: Connects to the URL in `ZEP_BASE_URL`. Uses
-  `aadd_memory`/`asearch_memory` with a single session.
+- **Zep**: Connects via v2 Cloud SDK. Uses `MemoryClient.add()` /
+  `search_sessions()` with a single session.
 - **LangMem**: `InMemoryStore` with `all-MiniLM-L6-v2` embedding index.
   Stores text in `{"text": ...}` values. No decay or tag boost.
 
@@ -77,9 +79,9 @@ Each adapter uses the tool's **default configuration**:
 |---------|-------|------|-----|---------|
 | Tag-filtered search | ✅ (native) | ❌ | ❌ | ❌ |
 | Decay scoring | ✅ (recency × frequency × importance) | ❌ | ✅ (own) | ❌ |
-| Local-only (no API keys) | ✅ | ❌ (needs $OPENAI_API_KEY) | ❌ (needs server) | ✅ |
+| Local-only (no API keys, no server) | ✅ | ❌ (needs $OPENAI_API_KEY) | ❌ (needs Docker or Cloud) | ✅ |
 | In-process | ✅ | ✅ | ❌ (client-server) | ✅ |
-| Async API | ✅ | sync | both | both |
+| Async API | ✅ | sync | sync | both |
 | Type | SDK + MCP server | SDK | Cloud / Self-hosted | LangGraph store |
 
 ## Output

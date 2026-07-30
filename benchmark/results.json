@@ -8,7 +8,7 @@
       "recall_at_k": 1.0,
       "mrr": 1.0,
       "avg_score": 0.7387014725969898,
-      "elapsed_seconds": 0.25072050001472235,
+      "elapsed_seconds": 0.21715819998644292,
       "per_query": [
         {
           "query": "What kind of tea does Alice drink?",
@@ -193,7 +193,7 @@
     {
       "name": "zep",
       "ok": false,
-      "skipped_reason": "skipped — cannot connect to Zep at http://localhost:8080: Failed to connect to Zep server. Please check that:\n         - the server is running \n         - the API URL is correct\n         - No other process is using the same port\n         : None",
+      "skipped_reason": "skipped — set ZEP_API_KEY (Zep Cloud) or run Zep CE via Docker (docker run -d -p 8080:8080 zep/zep:latest) and set ZEP_BASE_URL",
       "recall_at_k": 0.0,
       "mrr": 0.0,
       "avg_score": 0.0,
@@ -207,7 +207,7 @@
       "recall_at_k": 1.0,
       "mrr": 0.9791666666666666,
       "avg_score": 0.6199524594258902,
-      "elapsed_seconds": 0.22673840000061318,
+      "elapsed_seconds": 0.20507770002586767,
       "per_query": [
         {
           "query": "What kind of tea does Alice drink?",
