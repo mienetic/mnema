@@ -1,0 +1,12 @@
+# Mnema — install from source (editable)
+-e ../packages/mnema-python
+
+# Competitors
+mem0ai>=2.0
+zep-python>=1.5,<2
+langmem>=0.0.30
+
+# LangMem needs sentence-transformers for embeddings
+sentence-transformers>=2.7
+
+# For the benchmark runner (stdlib only — no extra deps needed)
