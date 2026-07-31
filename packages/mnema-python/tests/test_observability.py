@@ -2,9 +2,10 @@
 
 Metrics are module-level singletons shared across tests, so assertions use
 before/after deltas rather than absolute values (except the gauge, which is
-explicitly reset). These tests need the ``[observability]`` extra
-(``prometheus-client`` + ``python-json-logger``); the FastAPI client is
-skipped when FastAPI isn't installed, matching ``test_api.py``.
+explicitly reset). These tests need the ``[observability]`` extra; they skip
+cleanly when it's missing, matching the backend-matrix convention. The
+FastAPI client is skipped when FastAPI isn't installed, matching
+``test_api.py``.
 """
 
 from __future__ import annotations
@@ -13,6 +14,9 @@ import logging
 import sys
 
 import pytest
+
+pytest.importorskip("prometheus_client", reason="prometheus-client not installed ([observability])")
+pytest.importorskip("pythonjsonlogger", reason="python-json-logger not installed ([observability])")
 
 
 @pytest.fixture
