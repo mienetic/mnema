@@ -64,6 +64,11 @@ cohere = []
 voyage = []
 # Nomic embeddings (httpx is already a core dep).
 nomic = []
+# Observability: Prometheus /metrics endpoint + structured JSON logs.
+observability = [
+    "prometheus-client>=0.21",
+    "python-json-logger>=3.2",
+]
 # Everything most users will want (Chroma backend + local embeddings).
 default = [
     "chromadb>=0.5",
@@ -78,6 +83,8 @@ all = [
     "pgvector>=0.3",
     "sentence-transformers>=2.7",
     "openai>=1.40",
+    "prometheus-client>=0.21",
+    "python-json-logger>=3.2",
 ]
 dev = [
     "pytest>=8.0",

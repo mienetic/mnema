@@ -78,7 +78,7 @@ curl -fsSL https://raw.githubusercontent.com/mienetic/mnema/main/scripts/install
   | MNEMA_EXTRAS=all bash
 ```
 
-Available extras: `chroma`, `qdrant`, `sqlite_vec`, `pgvector`, `lancedb`, `local`, `openai`, `ollama`, `cohere`, `voyage`, `nomic`, `api`, `default` (= `chroma,local`), `all`. See [docs/backends.md](docs/backends.md) and [docs/embedding-providers.md](docs/embedding-providers.md).
+Available extras: `chroma`, `qdrant`, `sqlite_vec`, `pgvector`, `lancedb`, `local`, `openai`, `ollama`, `cohere`, `voyage`, `nomic`, `api`, `observability`, `default` (= `chroma,local`), `all`. See [docs/backends.md](docs/backends.md) and [docs/embedding-providers.md](docs/embedding-providers.md).
 
 ### Manual / from source
 
@@ -406,6 +406,7 @@ All settings are environment-driven (or `.env`):
 | `MNEMA_DREAM_INTERVAL_SECONDS` | `3600` | Seconds between dream cycles |
 | `MNEMA_DREAM_DECAY_THRESHOLD` | `0.05` | Decay cutoff for forgetting during dreams |
 | `MNEMA_LOG_LEVEL` | `WARNING` | `DEBUG` \| `INFO` \| `WARNING` \| `ERROR` — verbose logs for bug reports |
+| `MNEMA_LOG_FORMAT` | `text` | `text` \| `json` — structured JSON logs (requires the `observability` extra) |
 
 ---
 
