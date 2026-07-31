@@ -76,6 +76,9 @@ qdrant/
 .env.local
 .env.*.local
 
+# Local tool config
+opencode.json
+
 # Node (for planned TS package)
 node_modules/
 dist/
