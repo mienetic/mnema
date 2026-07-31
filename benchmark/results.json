@@ -1,0 +1,552 @@
+{
+  "k": 5,
+  "tools": [
+    {
+      "name": "mnema",
+      "ok": true,
+      "skipped_reason": null,
+      "recall_at_k": 1.0,
+      "mrr": 1.0,
+      "avg_score": 0.7364278246131208,
+      "elapsed_seconds": 0.22109230002388358,
+      "per_query": [
+        {
+          "query": "What kind of tea does Alice drink?",
+          "expected": "earl grey",
+          "found": true,
+          "rank": 1,
+          "score": 0.7031843662261962
+        },
+        {
+          "query": "Does Alice drink coffee in the evening?",
+          "expected": "coffee",
+          "found": true,
+          "rank": 1,
+          "score": 0.689797294139862
+        },
+        {
+          "query": "What editor does Alice use?",
+          "expected": "neovim",
+          "found": true,
+          "rank": 1,
+          "score": 0.6784059077501297
+        },
+        {
+          "query": "What keyboard layout does Bob use?",
+          "expected": "dvorak",
+          "found": true,
+          "rank": 1,
+          "score": 0.7446640789508819
+        },
+        {
+          "query": "Does the team use tabs or spaces?",
+          "expected": "tabs",
+          "found": true,
+          "rank": 1,
+          "score": 0.7317368805408477
+        },
+        {
+          "query": "Which database did we pick?",
+          "expected": "postgres",
+          "found": true,
+          "rank": 1,
+          "score": 0.737928220629692
+        },
+        {
+          "query": "Where do we deploy and why?",
+          "expected": "fly.io",
+          "found": true,
+          "rank": 1,
+          "score": 0.6132456839084625
+        },
+        {
+          "query": "What Python version is standard?",
+          "expected": "3.11",
+          "found": true,
+          "rank": 1,
+          "score": 0.7931749790906906
+        },
+        {
+          "query": "How does authentication work?",
+          "expected": "oauth",
+          "found": true,
+          "rank": 1,
+          "score": 0.7641264647245406
+        },
+        {
+          "query": "Where do logs go?",
+          "expected": "loki",
+          "found": true,
+          "rank": 1,
+          "score": 0.7085807740688324
+        },
+        {
+          "query": "Where is the production database URL stored?",
+          "expected": "secrets manager",
+          "found": true,
+          "rank": 1,
+          "score": 0.7756407390038171
+        },
+        {
+          "query": "What region is staging in?",
+          "expected": "sin",
+          "found": true,
+          "rank": 1,
+          "score": 0.7389046053091685
+        },
+        {
+          "query": "What is the rate limit?",
+          "expected": "100",
+          "found": true,
+          "rank": 1,
+          "score": 0.7517346531152724
+        },
+        {
+          "query": "How are migrations run?",
+          "expected": "alembic",
+          "found": true,
+          "rank": 1,
+          "score": 0.6782270401716232
+        },
+        {
+          "query": "Where is the Sentry DSN?",
+          "expected": "sentry_dsn",
+          "found": true,
+          "rank": 1,
+          "score": 0.7958880960941314
+        },
+        {
+          "query": "Who owns the Kubernetes cluster?",
+          "expected": "bob",
+          "found": true,
+          "rank": 1,
+          "score": 0.7915572643280029
+        },
+        {
+          "query": "Who does Alice report to?",
+          "expected": "diana",
+          "found": true,
+          "rank": 1,
+          "score": 0.7935109138488768
+        },
+        {
+          "query": "What is Diana's timezone?",
+          "expected": "lisbon",
+          "found": true,
+          "rank": 1,
+          "score": 0.8593556493520735
+        },
+        {
+          "query": "When does Bob work?",
+          "expected": "bangkok",
+          "found": true,
+          "rank": 1,
+          "score": 0.7041281501452127
+        },
+        {
+          "query": "Where is the Stripe key?",
+          "expected": "stripe",
+          "found": true,
+          "rank": 1,
+          "score": 0.7454135994116464
+        },
+        {
+          "query": "What happened on June 14th?",
+          "expected": "redis",
+          "found": true,
+          "rank": 1,
+          "score": 0.6275095760822296
+        },
+        {
+          "query": "When is the legal review due?",
+          "expected": "2026-08-01",
+          "found": true,
+          "rank": 1,
+          "score": 0.7673825830221175
+        },
+        {
+          "query": "What feature do customers want most?",
+          "expected": "csv export",
+          "found": true,
+          "rank": 1,
+          "score": 0.7060300856828688
+        },
+        {
+          "query": "Who is on the on-call rotation?",
+          "expected": "bob",
+          "found": true,
+          "rank": 1,
+          "score": 0.7741401851177214
+        }
+      ]
+    },
+    {
+      "name": "mem0",
+      "ok": true,
+      "skipped_reason": null,
+      "recall_at_k": 1.0,
+      "mrr": 0.9791666666666666,
+      "avg_score": 0.6325920462250817,
+      "elapsed_seconds": 0.49128270003711805,
+      "per_query": [
+        {
+          "query": "What kind of tea does Alice drink?",
+          "expected": "earl grey",
+          "found": true,
+          "rank": 1,
+          "score": 0.7878692938438402
+        },
+        {
+          "query": "Does Alice drink coffee in the evening?",
+          "expected": "coffee",
+          "found": true,
+          "rank": 1,
+          "score": 0.768650161786085
+        },
+        {
+          "query": "What editor does Alice use?",
+          "expected": "neovim",
+          "found": true,
+          "rank": 1,
+          "score": 0.6302482227780337
+        },
+        {
+          "query": "What keyboard layout does Bob use?",
+          "expected": "dvorak",
+          "found": true,
+          "rank": 1,
+          "score": 0.8677405007158642
+        },
+        {
+          "query": "Does the team use tabs or spaces?",
+          "expected": "tabs",
+          "found": true,
+          "rank": 1,
+          "score": 0.7792540931747323
+        },
+        {
+          "query": "Which database did we pick?",
+          "expected": "postgres",
+          "found": true,
+          "rank": 1,
+          "score": 0.4741429172073065
+        },
+        {
+          "query": "Where do we deploy and why?",
+          "expected": "fly.io",
+          "found": true,
+          "rank": 1,
+          "score": 0.4593061145335384
+        },
+        {
+          "query": "What Python version is standard?",
+          "expected": "3.11",
+          "found": true,
+          "rank": 1,
+          "score": 0.6494666253870454
+        },
+        {
+          "query": "How does authentication work?",
+          "expected": "oauth",
+          "found": true,
+          "rank": 2,
+          "score": 0.36586245732517525
+        },
+        {
+          "query": "Where do logs go?",
+          "expected": "loki",
+          "found": true,
+          "rank": 1,
+          "score": 0.5525880194560286
+        },
+        {
+          "query": "Where is the production database URL stored?",
+          "expected": "secrets manager",
+          "found": true,
+          "rank": 1,
+          "score": 0.7552360258578973
+        },
+        {
+          "query": "What region is staging in?",
+          "expected": "sin",
+          "found": true,
+          "rank": 1,
+          "score": 0.7360980998807306
+        },
+        {
+          "query": "What is the rate limit?",
+          "expected": "100",
+          "found": true,
+          "rank": 1,
+          "score": 0.5917487659063365
+        },
+        {
+          "query": "How are migrations run?",
+          "expected": "alembic",
+          "found": true,
+          "rank": 1,
+          "score": 0.7045175560486199
+        },
+        {
+          "query": "Where is the Sentry DSN?",
+          "expected": "sentry_dsn",
+          "found": true,
+          "rank": 1,
+          "score": 0.6437551433533533
+        },
+        {
+          "query": "Who owns the Kubernetes cluster?",
+          "expected": "bob",
+          "found": true,
+          "rank": 1,
+          "score": 0.7374770231012752
+        },
+        {
+          "query": "Who does Alice report to?",
+          "expected": "diana",
+          "found": true,
+          "rank": 1,
+          "score": 0.618872917720967
+        },
+        {
+          "query": "What is Diana's timezone?",
+          "expected": "lisbon",
+          "found": true,
+          "rank": 1,
+          "score": 0.8617231282642341
+        },
+        {
+          "query": "When does Bob work?",
+          "expected": "bangkok",
+          "found": true,
+          "rank": 1,
+          "score": 0.6004621003179432
+        },
+        {
+          "query": "Where is the Stripe key?",
+          "expected": "stripe",
+          "found": true,
+          "rank": 1,
+          "score": 0.6033005332991026
+        },
+        {
+          "query": "What happened on June 14th?",
+          "expected": "redis",
+          "found": true,
+          "rank": 1,
+          "score": 0.2559765272399611
+        },
+        {
+          "query": "When is the legal review due?",
+          "expected": "2026-08-01",
+          "found": true,
+          "rank": 1,
+          "score": 0.544890014825608
+        },
+        {
+          "query": "What feature do customers want most?",
+          "expected": "csv export",
+          "found": true,
+          "rank": 1,
+          "score": 0.4684999555432786
+        },
+        {
+          "query": "Who is on the on-call rotation?",
+          "expected": "bob",
+          "found": true,
+          "rank": 1,
+          "score": 0.7245229118350065
+        }
+      ]
+    },
+    {
+      "name": "zep",
+      "ok": false,
+      "skipped_reason": "skipped — set ZEP_API_KEY (Zep Cloud) or run Zep CE via Docker (docker run -d -p 8080:8080 zep/zep:latest) and set ZEP_BASE_URL",
+      "recall_at_k": 0.0,
+      "mrr": 0.0,
+      "avg_score": 0.0,
+      "elapsed_seconds": 0.0,
+      "per_query": []
+    },
+    {
+      "name": "langmem",
+      "ok": true,
+      "skipped_reason": null,
+      "recall_at_k": 1.0,
+      "mrr": 0.9791666666666666,
+      "avg_score": 0.6199524594258902,
+      "elapsed_seconds": 0.1923967999755405,
+      "per_query": [
+        {
+          "query": "What kind of tea does Alice drink?",
+          "expected": "earl grey",
+          "found": true,
+          "rank": 1,
+          "score": 0.723383900629653
+        },
+        {
+          "query": "Does Alice drink coffee in the evening?",
+          "expected": "coffee",
+          "found": true,
+          "rank": 1,
+          "score": 0.6851350474315074
+        },
+        {
+          "query": "What editor does Alice use?",
+          "expected": "neovim",
+          "found": true,
+          "rank": 1,
+          "score": 0.6525880692616687
+        },
+        {
+          "query": "What keyboard layout does Bob use?",
+          "expected": "dvorak",
+          "found": true,
+          "rank": 1,
+          "score": 0.8418972448609509
+        },
+        {
+          "query": "Does the team use tabs or spaces?",
+          "expected": "tabs",
+          "found": true,
+          "rank": 1,
+          "score": 0.8049623507341167
+        },
+        {
+          "query": "Which database did we pick?",
+          "expected": "postgres",
+          "found": true,
+          "rank": 1,
+          "score": 0.5369379658096948
+        },
+        {
+          "query": "Where do we deploy and why?",
+          "expected": "fly.io",
+          "found": true,
+          "rank": 1,
+          "score": 0.4664162172931789
+        },
+        {
+          "query": "What Python version is standard?",
+          "expected": "3.11",
+          "found": true,
+          "rank": 1,
+          "score": 0.6947858536498375
+        },
+        {
+          "query": "How does authentication work?",
+          "expected": "oauth",
+          "found": true,
+          "rank": 2,
+          "score": 0.3260755368904273
+        },
+        {
+          "query": "Where do logs go?",
+          "expected": "loki",
+          "found": true,
+          "rank": 1,
+          "score": 0.4530879583434736
+        },
+        {
+          "query": "Where is the production database URL stored?",
+          "expected": "secrets manager",
+          "found": true,
+          "rank": 1,
+          "score": 0.7399258413841483
+        },
+        {
+          "query": "What region is staging in?",
+          "expected": "sin",
+          "found": true,
+          "rank": 1,
+          "score": 0.6349654808127826
+        },
+        {
+          "query": "What is the rate limit?",
+          "expected": "100",
+          "found": true,
+          "rank": 1,
+          "score": 0.5763844485967872
+        },
+        {
+          "query": "How are migrations run?",
+          "expected": "alembic",
+          "found": true,
+          "rank": 1,
+          "score": 0.6520771772413515
+        },
+        {
+          "query": "Where is the Sentry DSN?",
+          "expected": "sentry_dsn",
+          "found": true,
+          "rank": 1,
+          "score": 0.7025373377856365
+        },
+        {
+          "query": "Who owns the Kubernetes cluster?",
+          "expected": "bob",
+          "found": true,
+          "rank": 1,
+          "score": 0.6901636483054874
+        },
+        {
+          "query": "Who does Alice report to?",
+          "expected": "diana",
+          "found": true,
+          "rank": 1,
+          "score": 0.6957455041432429
+        },
+        {
+          "query": "What is Diana's timezone?",
+          "expected": "lisbon",
+          "found": true,
+          "rank": 1,
+          "score": 0.8838729442959734
+        },
+        {
+          "query": "When does Bob work?",
+          "expected": "bangkok",
+          "found": true,
+          "rank": 1,
+          "score": 0.5356044395909231
+        },
+        {
+          "query": "Where is the Stripe key?",
+          "expected": "stripe",
+          "found": true,
+          "rank": 1,
+          "score": 0.6535624287796513
+        },
+        {
+          "query": "What happened on June 14th?",
+          "expected": "redis",
+          "found": true,
+          "rank": 1,
+          "score": 0.22145594816159347
+        },
+        {
+          "query": "When is the legal review due?",
+          "expected": "2026-08-01",
+          "found": true,
+          "rank": 1,
+          "score": 0.6210930130946489
+        },
+        {
+          "query": "What feature do customers want most?",
+          "expected": "csv export",
+          "found": true,
+          "rank": 1,
+          "score": 0.4458002121008837
+        },
+        {
+          "query": "Who is on the on-call rotation?",
+          "expected": "bob",
+          "found": true,
+          "rank": 1,
+          "score": 0.6404004570237454
+        }
+      ]
+    }
+  ]
+}

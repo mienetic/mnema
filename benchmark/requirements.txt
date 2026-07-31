@@ -1,0 +1,13 @@
+# Mnema — install from source (editable)
+-e ../packages/mnema-python
+
+# Competitors
+mem0ai>=2.0
+# Zep Cloud SDK (v2). For Zep Community Edition, install zep-python<2
+zep-python>=2
+langmem>=0.0.30
+
+# LangMem needs sentence-transformers for embeddings
+sentence-transformers>=2.7
+
+# For the benchmark runner (stdlib only — no extra deps needed)
