@@ -7,6 +7,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Added
+- **Observability** — `GET /metrics` Prometheus endpoint (counters for
+  memories added/searched/forgotten/updated, histograms for embed + backend
+  latency, memory-count gauge) and structured JSON logs via
+  `MNEMA_LOG_FORMAT=json`. Install with the new `observability` extra
+  (`prometheus-client` + `python-json-logger`).
+  ([#11](https://github.com/mienetic/mnema/issues/11))
 - **Cohere, Voyage AI, Nomic embedding providers** — three new hosted
   embedding providers, each a thin async HTTP client with Bearer auth.
   Adds `cohere`/`voyage`/`nomic` extras + `MNEMA_COHERE_API_KEY` /

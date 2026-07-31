@@ -7,7 +7,13 @@ When something goes wrong, users get a clear message telling them:
 3. How to report it (a pre-filled issue link with diagnostics attached)
 
 Set ``MNEMA_LOG_LEVEL=DEBUG`` to see verbose logs (backend queries, embed
-latency, search scores, …).
+latency, search scores, …). Set ``MNEMA_LOG_FORMAT=json`` for structured
+JSON log lines (requires the ``observability`` extra).
+
+This module also hosts the Prometheus metric registry (counters, histograms,
+gauges) that :mod:`mnema.service` instruments. Metrics degrade to no-ops when
+``prometheus_client`` isn't installed, so the core package never hard-depends
+on the ``observability`` extra.
 """
 
 from __future__ import annotations
@@ -31,26 +37,120 @@ GITHUB_BUG_TEMPLATE = (
 logger = logging.getLogger("mnema")
 
 
-def configure_logging(level: str = "WARNING") -> None:
+class _NoOpMetric:
+    """Stand-in for a prometheus_client metric when the extra is missing."""
+
+    def __init__(self, *args: object, **kwargs: object) -> None:
+        pass
+
+    def labels(self, **labels: object) -> _NoOpMetric:
+        return self
+
+    def inc(self, amount: float = 1) -> None:
+        pass
+
+    def dec(self, amount: float = 1) -> None:
+        pass
+
+    def observe(self, amount: float) -> None:
+        pass
+
+    def set(self, value: float) -> None:
+        pass
+
+
+try:
+    from prometheus_client import (
+        CollectorRegistry,
+        Counter,
+        Gauge,
+        Histogram,
+    )
+except ImportError:  # pragma: no cover - exercised only without [observability]
+    CollectorRegistry = None  # type: ignore[assignment,misc]
+    Counter = Gauge = Histogram = _NoOpMetric  # type: ignore[assignment,misc]
+
+# A private registry so re-importing this module (e.g. in tests that reload
+# mnema) never trips the "Duplicated timeseries" error on the default registry.
+registry = CollectorRegistry() if CollectorRegistry is not None else None
+
+# --- Prometheus metrics ----------------------------------------------------
+memories_total = Counter(
+    "mnema_memories_total",
+    "Memories added/searched/forgotten/updated",
+    ["operation"],
+    registry=registry,
+)
+embed_latency = Histogram(
+    "mnema_embed_latency_seconds",
+    "Embedding call latency in seconds",
+    buckets=[0.01, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0],
+    registry=registry,
+)
+backend_latency = Histogram(
+    "mnema_backend_latency_seconds",
+    "Backend operation latency in seconds",
+    ["operation"],
+    buckets=[0.001, 0.005, 0.01, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5],
+    registry=registry,
+)
+memory_count = Gauge("mnema_memory_count", "Total number of stored memories", registry=registry)
+
+
+def metrics_payload() -> tuple[bytes, str] | None:
+    """Prometheus exposition ``(payload, content_type)`` for a /metrics route.
+
+    Returns ``None`` when ``prometheus_client`` isn't installed (the
+    ``[observability]`` extra is missing) so the caller can respond with a
+    helpful error. Framework-free — usable from both the FastAPI REST app and
+    the FastMCP HTTP transport.
+    """
+    try:
+        from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
+    except ImportError:
+        return None
+    if registry is None:
+        return None
+    return generate_latest(registry), CONTENT_TYPE_LATEST
+
+
+def configure_logging(level: str = "WARNING", log_format: str = "text") -> None:
     """Set up the ``mnema`` logger.
 
     Args:
         level: One of ``DEBUG``, ``INFO``, ``WARNING``, ``ERROR``.
             Defaults to ``WARNING`` (quiet). Set ``MNEMA_LOG_LEVEL=DEBUG``
             for verbose output.
+        log_format: ``text`` (default) or ``json`` for structured logs
+            (requires the ``observability`` extra; falls back to text when
+            ``pythonjsonlogger`` is unavailable).
     """
     numeric_level = getattr(logging, level.upper(), logging.WARNING)
     handler = logging.StreamHandler(sys.stderr)
-    handler.setFormatter(
-        logging.Formatter(
-            fmt="%(asctime)s [%(name)s] %(levelname)s: %(message)s",
-            datefmt="%Y-%m-%d %H:%M:%S",
-        )
-    )
+    if log_format == "json":
+        try:
+            from pythonjsonlogger.json import JsonFormatter
+
+            handler.setFormatter(JsonFormatter())
+        except ImportError:
+            logger.warning(
+                "MNEMA_LOG_FORMAT=json requires the 'observability' extra "
+                "(pip install 'mnema-mcp[observability]') — falling back to text."
+            )
+            handler.setFormatter(_text_formatter())
+    else:
+        handler.setFormatter(_text_formatter())
     # Replace any existing handlers so re-configuring (e.g. in tests) is safe.
     logger.handlers = [handler]
     logger.setLevel(numeric_level)
     logger.propagate = False  # avoid duplicate output via root logger
+
+
+def _text_formatter() -> logging.Formatter:
+    return logging.Formatter(
+        fmt="%(asctime)s [%(name)s] %(levelname)s: %(message)s",
+        datefmt="%Y-%m-%d %H:%M:%S",
+    )
 
 
 def _gather_diagnostics(config: MnemaConfig | None = None) -> dict[str, str]:
@@ -182,9 +282,14 @@ def install_excepthook(config: MnemaConfig | None = None) -> None:
 
 
 __all__ = [
+    "backend_latency",
     "configure_logging",
+    "embed_latency",
     "format_diagnostics",
     "format_error_report",
     "install_excepthook",
     "logger",
+    "memories_total",
+    "memory_count",
+    "metrics_payload",
 ]

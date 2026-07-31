@@ -17,6 +17,7 @@ from mnema.errors import ConfigError
 BackendName = Literal["chroma", "qdrant", "sqlite_vec", "pgvector"]
 EmbeddingName = Literal["local", "openai", "ollama", "cohere", "voyage", "nomic"]
 TransportName = Literal["stdio", "http"]
+LogFormatName = Literal["text", "json"]
 
 
 class MnemaConfig(BaseSettings):
@@ -184,6 +185,10 @@ class MnemaConfig(BaseSettings):
             "scores, etc. (useful when reporting bugs)."
         ),
     )
+    log_format: LogFormatName = Field(
+        default="text",
+        description="Log output format: 'text' (default) or 'json' (structured)",
+    )
 
     @field_validator("vector_weight", "keyword_weight", "decay_weight")
     @classmethod
@@ -234,4 +239,11 @@ def load_config(**overrides: object) -> MnemaConfig:
     return cfg
 
 
-__all__ = ["BackendName", "EmbeddingName", "MnemaConfig", "TransportName", "load_config"]
+__all__ = [
+    "BackendName",
+    "EmbeddingName",
+    "LogFormatName",
+    "MnemaConfig",
+    "TransportName",
+    "load_config",
+]

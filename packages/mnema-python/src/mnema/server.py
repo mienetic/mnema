@@ -65,6 +65,23 @@ def create_server(
 
     mcp = FastMCP("mnema", lifespan=lifespan)
 
+    # Expose Prometheus metrics over HTTP when running the streamable HTTP
+    # transport (--transport http). No-op for stdio — use `mnema serve` there.
+    @mcp.custom_route("/metrics", methods=["GET"], include_in_schema=False)  # type: ignore[untyped-decorator]
+    async def _metrics(_request: Any) -> Any:
+        from starlette.responses import Response
+
+        from mnema.diagnostics import metrics_payload
+
+        payload = metrics_payload()
+        if payload is None:
+            return Response(
+                content="prometheus_client not installed — install 'mnema-mcp[observability]'",
+                status_code=501,
+            )
+        content, media_type = payload
+        return Response(content=content, media_type=media_type)
+
     # Register tools, resources, prompts.
     from mnema.prompts import register_prompts
     from mnema.resources import register_resources
@@ -87,7 +104,7 @@ def run(config: MnemaConfig | None = None) -> None:
 
     from mnema.diagnostics import configure_logging, install_excepthook
 
-    configure_logging(cfg.log_level)
+    configure_logging(cfg.log_level, log_format=cfg.log_format)
     install_excepthook(cfg)
 
     mcp, _svc = create_server(cfg)

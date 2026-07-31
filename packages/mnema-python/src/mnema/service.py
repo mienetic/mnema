@@ -14,6 +14,13 @@ from collections.abc import Callable, Sequence
 from mnema.backends import BackendQuery, VectorBackend, make_backend
 from mnema.config import MnemaConfig, load_config
 from mnema.decay import DecayParams, combine, decay_score
+from mnema.diagnostics import (
+    backend_latency,
+    embed_latency,
+    logger,
+    memories_total,
+    memory_count,
+)
 from mnema.embeddings import EmbeddingProvider, make_embedding
 from mnema.errors import MemoryNotFoundError, ScopeError
 from mnema.models import (
@@ -97,9 +104,12 @@ class MemoryService:
         metadata: dict[str, object] | None = None,
     ) -> MemoryRecord:
         """Embed and persist a new memory, returning the stored record."""
+        t0 = time.monotonic()
         scope_val = self._scope(scope)
         importance = _coerce_importance(importance)
+        t_embed = time.monotonic()
         vec = await self._embedding.embed_one(text)
+        embed_latency.observe(time.monotonic() - t_embed)
         record = MemoryRecord(
             text=text,
             scope=scope_val,
@@ -108,7 +118,19 @@ class MemoryService:
             metadata=dict(metadata or {}),
             embedding_dim=len(vec),
         )
+        t_backend = time.monotonic()
         await self._backend.add(record, vec)
+        backend_latency.labels(operation="remember").observe(time.monotonic() - t_backend)
+        memories_total.labels(operation="added").inc()
+        memory_count.inc()
+        logger.info(
+            "remember",
+            extra={
+                "memory_id": record.id,
+                "scope": scope_val,
+                "duration_ms": round((time.monotonic() - t0) * 1000, 2),
+            },
+        )
         return record
 
     # --- read -----------------------------------------------------------
@@ -129,8 +151,12 @@ class MemoryService:
         offset: int = 0,
     ) -> SearchResponse:
         """Pure semantic vector search (no keyword boost)."""
+        t0 = time.monotonic()
         scope_val = self._scope(scope) if scope else None
+        t_embed = time.monotonic()
         qvec = await self._embedding.embed_one(query)
+        embed_latency.observe(time.monotonic() - t_embed)
+        t_backend = time.monotonic()
         hits = await self._backend.search(
             BackendQuery(
                 query_embedding=qvec,
@@ -139,7 +165,19 @@ class MemoryService:
                 offset=offset,
             )
         )
-        return self._rank(hits, scope_val, limit=limit, offset=offset)
+        backend_latency.labels(operation="recall").observe(time.monotonic() - t_backend)
+        result = self._rank(hits, scope_val, limit=limit, offset=offset)
+        memories_total.labels(operation="searched").inc()
+        logger.info(
+            "recall",
+            extra={
+                "query": query[:80],
+                "scope": scope_val,
+                "hits": result.count,
+                "duration_ms": round((time.monotonic() - t0) * 1000, 2),
+            },
+        )
+        return result
 
     async def search(
         self,
@@ -151,8 +189,12 @@ class MemoryService:
         offset: int = 0,
     ) -> SearchResponse:
         """Hybrid search: vector similarity + tag overlap + decay boost."""
+        t0 = time.monotonic()
         scope_val = self._scope(scope) if scope else None
+        t_embed = time.monotonic()
         qvec = await self._embedding.embed_one(query)
+        embed_latency.observe(time.monotonic() - t_embed)
+        t_backend = time.monotonic()
         hits = await self._backend.search(
             BackendQuery(
                 query_embedding=qvec,
@@ -162,7 +204,19 @@ class MemoryService:
                 offset=offset,
             )
         )
-        return self._rank(hits, scope_val, limit=limit, offset=offset)
+        backend_latency.labels(operation="search").observe(time.monotonic() - t_backend)
+        result = self._rank(hits, scope_val, limit=limit, offset=offset)
+        memories_total.labels(operation="searched").inc()
+        logger.info(
+            "search",
+            extra={
+                "query": query[:80],
+                "scope": scope_val,
+                "hits": result.count,
+                "duration_ms": round((time.monotonic() - t0) * 1000, 2),
+            },
+        )
+        return result
 
     # --- mutate ---------------------------------------------------------
     async def update(
@@ -177,7 +231,10 @@ class MemoryService:
         """Patch a memory and re-embed when its text changes."""
         embedding = None
         if text is not None:
+            t_embed = time.monotonic()
             embedding = await self._embedding.embed_one(text)
+            embed_latency.observe(time.monotonic() - t_embed)
+        t_backend = time.monotonic()
         updated = await self._backend.update(
             memory_id,
             text=text,
@@ -186,18 +243,35 @@ class MemoryService:
             metadata=metadata,
             embedding=embedding,
         )
+        backend_latency.labels(operation="update").observe(time.monotonic() - t_backend)
         if updated is None:
             raise MemoryNotFoundError(memory_id)
+        memories_total.labels(operation="updated").inc()
+        logger.info("update", extra={"memory_id": memory_id})
         return updated
 
     async def forget(self, memory_id: str) -> bool:
         """Delete one memory. Returns ``True`` if it existed."""
-        return await self._backend.delete(memory_id)
+        t_backend = time.monotonic()
+        deleted = await self._backend.delete(memory_id)
+        backend_latency.labels(operation="forget").observe(time.monotonic() - t_backend)
+        if deleted:
+            memories_total.labels(operation="forgotten").inc()
+            memory_count.dec()
+        logger.info("forget", extra={"memory_id": memory_id, "deleted": deleted})
+        return deleted
 
     async def forget_scope(self, scope: str) -> int:
         """Delete every memory in a scope. Returns the count removed."""
         scope_val = self._scope(scope)
-        return await self._backend.delete_by_scope(scope_val)
+        t_backend = time.monotonic()
+        removed = await self._backend.delete_by_scope(scope_val)
+        backend_latency.labels(operation="forget_scope").observe(time.monotonic() - t_backend)
+        if removed:
+            memories_total.labels(operation="forgotten").inc(removed)
+            memory_count.dec(removed)
+        logger.info("forget_scope", extra={"scope": scope_val, "removed": removed})
+        return removed
 
     async def list_scopes(self) -> dict[str, int]:
         return await self._backend.list_scopes()
@@ -205,6 +279,7 @@ class MemoryService:
     async def stats(self) -> Stats:
         scopes = await self._backend.list_scopes()
         total = await self._backend.count()
+        memory_count.set(total)
         return Stats(
             total_memories=total,
             scopes=scopes,

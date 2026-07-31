@@ -149,6 +149,21 @@ def create_app(
             offset=body.offset,
         )
 
+    # --- observability ---------------------------------------------------
+    @app.get("/metrics", tags=["observability"], include_in_schema=False)
+    async def metrics() -> Response:
+        """Prometheus exposition format for Mnema's internal metrics."""
+        from mnema.diagnostics import metrics_payload
+
+        payload = metrics_payload()
+        if payload is None:
+            return Response(
+                content="prometheus_client not installed — install 'mnema-mcp[observability]'",
+                status_code=status.HTTP_501_NOT_IMPLEMENTED,
+            )
+        content, media_type = payload
+        return Response(content=content, media_type=media_type)
+
     # --- aggregate --------------------------------------------------------
     @app.get("/scopes", response_model=dict[str, int], tags=["stats"])
     async def scopes() -> dict[str, int]:
