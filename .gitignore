@@ -44,6 +44,11 @@ uv.lock
 *.swo
 .DS_Store
 
+# opencode (AI coding assistant)
+opencode.json
+opencode.jsonc
+.opencode/
+
 # Testing / coverage
 .pytest_cache/
 .coverage

@@ -63,7 +63,10 @@ def create_server(
             if own_service:
                 await svc.aclose()
 
-    mcp = FastMCP("mnema", lifespan=lifespan)
+    # Bind FastMCP to the configured HTTP host so its DNS-rebinding allowlist
+    # matches the clients we serve (loopback hosts get auto-allowlisted; any
+    # other host disables rebinding protection, which auth now covers).
+    mcp = FastMCP("mnema", lifespan=lifespan, host=cfg.http_host)
 
     # Register tools, resources, prompts.
     from mnema.prompts import register_prompts
@@ -92,9 +95,20 @@ def run(config: MnemaConfig | None = None) -> None:
 
     mcp, _svc = create_server(cfg)
     if cfg.transport == "http":
-        mcp.run(transport="streamable_http", host=cfg.http_host, port=cfg.http_port)
+        _run_http(mcp, cfg)
     else:
         mcp.run()
+
+
+def _run_http(mcp: Any, cfg: MnemaConfig) -> None:
+    """Serve the streamable-HTTP transport behind the API-key middleware."""
+    import uvicorn
+
+    from mnema.auth import ApiKeyAuthMiddleware, Authenticator
+
+    app = mcp.streamable_http_app()
+    app.add_middleware(ApiKeyAuthMiddleware, authenticator=Authenticator(cfg.api_keys))
+    uvicorn.run(app, host=cfg.http_host, port=cfg.http_port, log_level=cfg.log_level.lower())
 
 
 __all__ = ["create_server", "run"]

@@ -70,12 +70,17 @@ class ScopeError(MnemaError):
     """Raised when a scope string is malformed."""
 
 
+class ForbiddenError(MnemaError):
+    """Raised when a request tries to access a scope outside its API key's prefix."""
+
+
 __all__ = [
     "BackendError",
     "BackendInitError",
     "BackendNotAvailableError",
     "ConfigError",
     "EmbeddingNotAvailableError",
+    "ForbiddenError",
     "MemoryNotFoundError",
     "MnemaError",
     "ScopeError",

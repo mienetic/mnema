@@ -270,6 +270,21 @@ mnema --transport http --host 127.0.0.1 --port 8000
 # then point clients at http://127.0.0.1:8000/mcp
 ```
 
+**Authentication (API keys).** Set `MNEMA_API_KEYS` to require `Authorization:
+Bearer <key>` on every HTTP request (both the MCP transport and `mnema serve`).
+Each key is scoped to an allowed prefix, so tenants can't touch each other's
+memories:
+
+```bash
+export MNEMA_API_KEYS="alice=user:alice:*,bob=user:bob:*"
+# client:  Authorization: Bearer alice   -> can only read/write user:alice:*
+# client:  Authorization: Bearer bob     -> can only read/write user:bob:*
+# no header / bad key                    -> 401
+```
+
+`*` (or a bare key) grants unrestricted access. Unset (the default) leaves the
+HTTP surface open, as before.
+
 </details>
 
 Ready-to-copy configs for all clients are in [`examples/`](examples/).
@@ -402,6 +417,7 @@ All settings are environment-driven (or `.env`):
 | `MNEMA_TRANSPORT` | `stdio` | `stdio` \| `http` |
 | `MNEMA_HTTP_HOST` | `127.0.0.1` | HTTP bind host |
 | `MNEMA_HTTP_PORT` | `8000` | HTTP bind port |
+| `MNEMA_API_KEYS` | — | HTTP API keys, `key=scope_prefix` list (e.g. `alice=user:alice:*`). Set = every HTTP request must send `Authorization: Bearer <key>`. |
 | `MNEMA_DREAM_ENABLED` | `false` | Auto Dream background consolidation |
 | `MNEMA_DREAM_INTERVAL_SECONDS` | `3600` | Seconds between dream cycles |
 | `MNEMA_DREAM_DECAY_THRESHOLD` | `0.05` | Decay cutoff for forgetting during dreams |
@@ -571,7 +587,7 @@ where `decay = recency(half-life) × frequency × importance`.
 
 **Shipped:** Python MCP server · CLI (22 subcommands) · REST API (`mnema serve`) · web dashboard (`mnema dashboard`) · browser extension · 5 vector backends (Chroma/Qdrant/sqlite-vec/pgvector/LanceDB) · 6 embedding providers (local/OpenAI/Ollama/Cohere/Voyage/Nomic) · hybrid search with decay · Auto Dream consolidation · recall eval (100% recall@5) · backup/restore · re-embed migration · friendly error reporting.
 
-**In progress:** Slack/Discord bot · TypeScript MCP server · auth + multi-tenant.
+**In progress:** Slack/Discord bot · TypeScript MCP server.
 
 See **[ROADMAP.md](ROADMAP.md)** for the full prioritized plan (Phase 1–4) and the [open issues](https://github.com/mienetic/mnema/issues) to pick from.
 

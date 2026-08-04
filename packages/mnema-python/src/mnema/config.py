@@ -7,10 +7,10 @@ so the MCP server can be tuned without code changes. The same
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import Field, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 from mnema.errors import ConfigError
 
@@ -145,6 +145,14 @@ class MnemaConfig(BaseSettings):
     )
     http_host: str = Field(default="127.0.0.1", description="Bind host for HTTP transport")
     http_port: int = Field(default=8000, description="Bind port for HTTP transport")
+    api_keys: Annotated[dict[str, str], NoDecode] = Field(
+        default_factory=dict,
+        description=(
+            "HTTP API keys mapping each key to an allowed scope prefix: "
+            "'key1=user:alice:*,key2=user:bob:*'. A bare 'key' (no '=') means "
+            "full access. Empty = auth disabled."
+        ),
+    )
 
     # --- Auto Dream (background memory consolidation) --------------------
     dream_enabled: bool = Field(
@@ -191,6 +199,17 @@ class MnemaConfig(BaseSettings):
         # Individual range is checked by Field(ge=0, le=1); the sum is checked
         # lazily in validate() so all three can be set together.
         return v
+
+    @field_validator("api_keys", mode="before")
+    @classmethod
+    def _parse_api_keys(cls, v: str | dict[str, str] | None) -> dict[str, str]:
+        # NoDecode keeps the env source from JSON-decoding our "key=prefix,..."
+        # string, so this validator turns it into the mapping.
+        from mnema.auth import parse_api_keys
+
+        if isinstance(v, str):
+            return parse_api_keys(v)
+        return v or {}
 
     def validate_runtime(self) -> None:
         """Validate cross-field constraints that pydantic can't express.

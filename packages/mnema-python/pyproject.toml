@@ -38,7 +38,7 @@ classifiers = [
 dependencies = [
     "mcp>=1.2,<2",
     "pydantic>=2.5",
-    "pydantic-settings>=2.0",
+    "pydantic-settings>=2.2",
     "httpx>=0.25",
     "anyio>=4.0",
 ]

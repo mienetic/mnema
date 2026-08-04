@@ -11,11 +11,12 @@ import contextlib
 import time
 from collections.abc import Callable, Sequence
 
+from mnema.auth import current_auth
 from mnema.backends import BackendQuery, VectorBackend, make_backend
 from mnema.config import MnemaConfig, load_config
 from mnema.decay import DecayParams, combine, decay_score
 from mnema.embeddings import EmbeddingProvider, make_embedding
-from mnema.errors import MemoryNotFoundError, ScopeError
+from mnema.errors import ForbiddenError, MemoryNotFoundError, ScopeError
 from mnema.models import (
     Importance,
     MemoryRecord,
@@ -86,6 +87,26 @@ class MemoryService:
         except Exception as exc:
             raise ScopeError(str(exc)) from exc
 
+    def _enforce_scope(self, scope: str) -> None:
+        """Reject a scope the request's API key isn't allowed to touch."""
+        auth = current_auth()
+        if auth is not None and not auth.allows(scope):
+            raise ForbiddenError(f"scope {scope!r} is not allowed for this API key")
+
+    def _tenant_scope(self, scope: str | None) -> str | None:
+        """Resolve a read scope, clamped to the key's prefix when unset."""
+        if scope is not None:
+            scope_val = self._scope(scope)
+            self._enforce_scope(scope_val)
+            return scope_val
+        auth = current_auth()
+        return auth.base_scope if auth is not None else None
+
+    def _outside_prefix(self, scope: str) -> bool:
+        """True when the request's key may not touch ``scope``."""
+        auth = current_auth()
+        return auth is not None and not auth.allows(scope)
+
     # --- write ----------------------------------------------------------
     async def remember(
         self,
@@ -98,6 +119,7 @@ class MemoryService:
     ) -> MemoryRecord:
         """Embed and persist a new memory, returning the stored record."""
         scope_val = self._scope(scope)
+        self._enforce_scope(scope_val)
         importance = _coerce_importance(importance)
         vec = await self._embedding.embed_one(text)
         record = MemoryRecord(
@@ -115,7 +137,8 @@ class MemoryService:
     async def get(self, memory_id: str) -> MemoryRecord:
         """Fetch a single memory, bumping its access counters."""
         record = await self._backend.get(memory_id)
-        if record is None:
+        if record is None or self._outside_prefix(record.scope):
+            # Treat out-of-prefix ids as missing so tenants can't probe each other.
             raise MemoryNotFoundError(memory_id)
         await self._touch(record)
         return record
@@ -129,7 +152,7 @@ class MemoryService:
         offset: int = 0,
     ) -> SearchResponse:
         """Pure semantic vector search (no keyword boost)."""
-        scope_val = self._scope(scope) if scope else None
+        scope_val = self._tenant_scope(scope)
         qvec = await self._embedding.embed_one(query)
         hits = await self._backend.search(
             BackendQuery(
@@ -151,7 +174,7 @@ class MemoryService:
         offset: int = 0,
     ) -> SearchResponse:
         """Hybrid search: vector similarity + tag overlap + decay boost."""
-        scope_val = self._scope(scope) if scope else None
+        scope_val = self._tenant_scope(scope)
         qvec = await self._embedding.embed_one(query)
         hits = await self._backend.search(
             BackendQuery(
@@ -186,25 +209,36 @@ class MemoryService:
             metadata=metadata,
             embedding=embedding,
         )
-        if updated is None:
+        if updated is None or self._outside_prefix(updated.scope):
             raise MemoryNotFoundError(memory_id)
         return updated
 
     async def forget(self, memory_id: str) -> bool:
         """Delete one memory. Returns ``True`` if it existed."""
+        record = await self._backend.get(memory_id)
+        if record is None or self._outside_prefix(record.scope):
+            return False
         return await self._backend.delete(memory_id)
 
     async def forget_scope(self, scope: str) -> int:
         """Delete every memory in a scope. Returns the count removed."""
         scope_val = self._scope(scope)
+        self._enforce_scope(scope_val)
         return await self._backend.delete_by_scope(scope_val)
 
     async def list_scopes(self) -> dict[str, int]:
-        return await self._backend.list_scopes()
+        scopes = await self._backend.list_scopes()
+        auth = current_auth()
+        if auth is None:
+            return scopes
+        return {s: c for s, c in scopes.items() if auth.allows(s)}
 
     async def stats(self) -> Stats:
+        auth = current_auth()
         scopes = await self._backend.list_scopes()
-        total = await self._backend.count()
+        if auth is not None:
+            scopes = {s: c for s, c in scopes.items() if auth.allows(s)}
+        total = sum(scopes.values()) if auth is not None else await self._backend.count()
         return Stats(
             total_memories=total,
             scopes=scopes,
@@ -244,7 +278,7 @@ class MemoryService:
         Raises:
             ValueError: if the store is empty.
         """
-        scope_val = self._scope(scope) if scope else None
+        scope_val = self._tenant_scope(scope)
 
         # Materialize once so we know the total for progress reporting and so
         # we don't hold the iteration open across embed calls.
@@ -287,7 +321,7 @@ class MemoryService:
         Returns:
             The list of memories that were (or would be) forgotten.
         """
-        scope_val = self._scope(scope) if scope else None
+        scope_val = self._tenant_scope(scope)
         candidates: list[MemoryRecord] = []
         async for record in self._backend.iter_all(scope=scope_val):
             score = decay_score(
@@ -313,6 +347,7 @@ class MemoryService:
     ) -> SummarizationPlan:
         """Plan how to summarize a scope. Does NOT call any LLM."""
         scope_val = self._scope(scope)
+        self._enforce_scope(scope_val)
         memories = [m async for m in self._backend.iter_all(scope=scope_val)]
         return plan_summarization(
             memories,
