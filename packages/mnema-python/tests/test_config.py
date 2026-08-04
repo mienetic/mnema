@@ -41,6 +41,22 @@ class TestConfig:
         assert cfg.backend == "qdrant"
         assert cfg.decay_half_life_days == 7.0
 
+    def test_api_keys_default_empty(self):
+        assert MnemaConfig().api_keys == {}
+
+    def test_api_keys_from_env_string(self, monkeypatch):
+        monkeypatch.setenv("MNEMA_API_KEYS", "key1=user:alice:*,key2")
+        cfg = MnemaConfig()
+        assert cfg.api_keys == {"key1": "user:alice:*", "key2": "*"}
+
+    def test_api_keys_from_init_string(self):
+        cfg = MnemaConfig(api_keys="key1=user:alice:*,key2")
+        assert cfg.api_keys == {"key1": "user:alice:*", "key2": "*"}
+
+    def test_api_keys_from_init_dict(self):
+        cfg = MnemaConfig(api_keys={"key1": "user:alice:*"})
+        assert cfg.api_keys == {"key1": "user:alice:*"}
+
 
 class TestErrors:
     def test_backend_not_available_message_includes_extra(self):

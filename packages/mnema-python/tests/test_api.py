@@ -183,6 +183,96 @@ def test_stats(client):
 
 
 # ---------------------------------------------------------------------------
+# API-key auth + per-key scope hardening
+# ---------------------------------------------------------------------------
+@pytest.fixture
+def auth_client(service, basic_config):
+    """A TestClient with API keys configured: key1 -> user:alice:*, key2 -> *."""
+    pytest.importorskip("fastapi", reason="fastapi not installed ([api] extra)")
+    from fastapi.testclient import TestClient
+
+    from mnema.api.app import create_app
+
+    cfg = basic_config.model_copy(
+        update={"api_keys": {"key1": "user:alice:*", "key2": "*"}}
+    )
+    app = create_app(cfg, service=service)
+    with TestClient(app) as test_client:
+        yield test_client
+
+
+def test_requires_api_key(auth_client):
+    assert auth_client.get("/memories").status_code == 401
+    assert (
+        auth_client.get("/memories", headers={"Authorization": "Bearer nope"}).status_code
+        == 401
+    )
+
+
+def test_scoped_key_can_write_inside_prefix(auth_client):
+    resp = auth_client.post(
+        "/memories",
+        json={"text": "alice fact", "scope": "user:alice:notes"},
+        headers={"Authorization": "Bearer key1"},
+    )
+    assert resp.status_code == 201
+
+
+def test_scoped_key_denied_outside_prefix(auth_client):
+    resp = auth_client.post(
+        "/memories",
+        json={"text": "bob fact", "scope": "user:bob"},
+        headers={"Authorization": "Bearer key1"},
+    )
+    assert resp.status_code == 403
+
+
+def test_unscoped_read_is_clamped_to_prefix(auth_client):
+    full_access = {"Authorization": "Bearer key2"}
+    auth_client.post(
+        "/memories", json={"text": "alice fact", "scope": "user:alice:x"}, headers=full_access
+    )
+    auth_client.post(
+        "/memories", json={"text": "bob fact", "scope": "user:bob"}, headers=full_access
+    )
+    headers = {"Authorization": "Bearer key1"}
+    body = auth_client.get("/memories", headers=headers).json()
+    assert [m["text"] for m in body] == ["alice fact"]
+    assert auth_client.get("/scopes", headers=headers).json() == {"user:alice:x": 1}
+    stats = auth_client.get("/stats", headers=headers).json()
+    assert stats["total_memories"] == 1
+
+
+def test_scoped_key_cannot_read_other_tenant_by_id(auth_client):
+    created = auth_client.post(
+        "/memories",
+        json={"text": "bob secret", "scope": "user:bob"},
+        headers={"Authorization": "Bearer key2"},
+    ).json()
+    resp = auth_client.get(
+        f"/memories/{created['id']}", headers={"Authorization": "Bearer key1"}
+    )
+    assert resp.status_code == 404
+    assert (
+        auth_client.delete(
+            f"/memories/{created['id']}", headers={"Authorization": "Bearer key1"}
+        ).status_code
+        == 404
+    )
+
+
+def test_full_access_key_unrestricted(auth_client):
+    headers = {"Authorization": "Bearer key2"}
+    assert (
+        auth_client.post(
+            "/memories", json={"text": "bob", "scope": "user:bob"}, headers=headers
+        ).status_code
+        == 201
+    )
+    assert auth_client.get("/memories", headers=headers).json() != []
+
+
+# ---------------------------------------------------------------------------
 # Optional-dependency isolation
 # ---------------------------------------------------------------------------
 def test_core_imports_without_fastapi(monkeypatch):

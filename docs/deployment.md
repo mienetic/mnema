@@ -51,8 +51,8 @@ mnema --transport http --host 0.0.0.0 --port 8000
 Recommendations:
 
 - **TLS**: terminate at the proxy (nginx, Caddy, Cloudflare).
-- **Auth**: put an auth layer in front (OAuth proxy, API gateway, mTLS).
-  Mnema itself is unauthenticated — like most MCP servers.
+- **Auth**: use Api-key auth built into Mnema — `MNEMA_API_KEYS` (see below).
+  Or put an additional layer in front (OAuth proxy, API gateway, mTLS).
 - **Backend**: switch to a real server-mode vector DB for scale:
   ```bash
   export MNEMA_BACKEND=qdrant
@@ -89,6 +89,28 @@ Endpoints: `GET/POST /memories`, `GET/PATCH/DELETE /memories/{id}`,
 full list.
 
 This is what the **browser extension** builds on.
+
+## API-key auth (multi-tenant)
+
+Set `MNEMA_API_KEYS` to require every HTTP request — the MCP streamable-HTTP
+transport *and* `mnema serve` — to present `Authorization: Bearer <key>`:
+
+```bash
+export MNEMA_API_KEYS="alice=user:alice:*,bob=user:bob:*"
+```
+
+- Each key maps to an **allowed scope prefix**. `alice` can only read/write
+  `user:alice` and its subtree (`user:alice:notes`, …); anything else is
+  rejected (403 for writes, hidden for by-id reads, and unscoped reads are
+  clamped to the prefix).
+- `*` as the prefix (`alice=*`), or a bare key with no prefix (`admin`), grants
+  unrestricted access.
+- Requests with a missing or bad key get **401**; out-of-prefix access is
+  isolated per key, so tenants can't see each other's memories.
+- Unset (default) keeps the HTTP surface open, as before.
+
+Leave it unset for a single-user/local install; set it for any shared or
+remotely-reachable deployment.
 
 ## 5. Dashboard mode (`mnema dashboard`)
 

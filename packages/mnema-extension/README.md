@@ -66,10 +66,12 @@ Pointing the extension at any other host triggers an optional host-permission
 prompt when you save — Chrome only grants that from a click, which is why the
 grant happens on **Save settings**.
 
-> **Note:** the REST API ships no authentication and no CORS middleware, so
-> point this at a Mnema you control. The extension calls the API from its own
-> pages using host permissions, which is why it works without CORS — a plain
-> web page could not.
+> **Note:** the REST API ships no CORS middleware and no authentication **by
+> default**, so point this at a Mnema you control. (If you enable
+> `MNEMA_API_KEYS` for API-key auth, the extension has no UI to send a
+> header — keep it unset while using the extension.) The extension calls the
+> API from its own pages using host permissions, which is why it works
+> without CORS — a plain web page could not.
 
 ## What it sends
 

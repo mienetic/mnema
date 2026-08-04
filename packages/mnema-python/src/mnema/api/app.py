@@ -19,7 +19,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Annotated
 
-from fastapi import FastAPI, HTTPException, Query, Response, status
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response, status
 from fastapi.responses import JSONResponse
 
 from mnema._version import __version__
@@ -29,8 +29,9 @@ from mnema.api.schemas import (
     SearchRequest,
     UpdateMemoryRequest,
 )
+from mnema.auth import AuthContext, Authenticator, current_auth, set_auth
 from mnema.config import MnemaConfig, load_config
-from mnema.errors import MemoryNotFoundError, ScopeError
+from mnema.errors import ForbiddenError, MemoryNotFoundError, ScopeError
 from mnema.models import MemoryRecord, SearchResponse, Stats
 from mnema.service import MemoryService
 
@@ -53,6 +54,23 @@ def create_app(
     """
     own_service = service is None
     svc = service if service is not None else MemoryService(config or load_config())
+    cfg = config or svc.config
+    authenticator = Authenticator(cfg.api_keys)
+
+    async def get_auth(request: Request) -> AuthContext | None:
+        """Require a valid Bearer key when auth is configured; bind its tenant prefix."""
+        if not authenticator.enabled:
+            return None
+        auth = authenticator.authenticate(request.headers.get("authorization"))
+        if auth is None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="invalid or missing API key",
+            )
+        # ponytail: REST requests run in their own ASGI task, so the context
+        # var needs no explicit reset (the MCP middleware resets for streams).
+        set_auth(auth)
+        return auth
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
@@ -69,6 +87,7 @@ def create_app(
         summary="Long-term memory for AI — REST layer over MemoryService.",
         version=__version__,
         lifespan=lifespan,
+        dependencies=[Depends(get_auth)],
     )
 
     # --- exception mapping ------------------------------------------------
@@ -80,6 +99,10 @@ def create_app(
     async def _handle_bad_scope(_request: object, exc: ScopeError) -> JSONResponse:
         return JSONResponse(status_code=status.HTTP_400_BAD_REQUEST, content={"detail": str(exc)})
 
+    @app.exception_handler(ForbiddenError)
+    async def _handle_forbidden(_request: object, exc: ForbiddenError) -> JSONResponse:
+        return JSONResponse(status_code=status.HTTP_403_FORBIDDEN, content={"detail": str(exc)})
+
     # --- memories ---------------------------------------------------------
     @app.get("/memories", response_model=list[MemoryRecord], tags=["memories"])
     async def list_memories(
@@ -87,7 +110,12 @@ def create_app(
         limit: Annotated[int, Query(ge=1, description="Max records to return")] = 100,
         offset: Annotated[int, Query(ge=0, description="Pagination offset")] = 0,
     ) -> list[MemoryRecord]:
+        auth = current_auth()
+        if auth is not None and scope is not None and not auth.allows(scope):
+            raise ForbiddenError(f"scope {scope!r} is not allowed for this API key")
         records = [record async for record in svc.backend.iter_all(scope=scope)]
+        if auth is not None:
+            records = [record for record in records if auth.allows(record.scope)]
         return records[offset : offset + limit]
 
     @app.post(
